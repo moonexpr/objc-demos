@@ -70,4 +70,11 @@
     return [NSString stringWithFormat:@"Rectangle %dx%d", width, height];
 }
 
+// Overrides NSObject's dealloc impl.
+- (void)dealloc {
+    NSLog(@"%@ has been dealloc'd", self);
+    
+    // ARC must be disabled using '-fno-objc-arc' in build target for explicit deallocation.
+    [super dealloc];
+}
 @end
