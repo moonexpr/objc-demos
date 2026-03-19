@@ -5,12 +5,16 @@
 //  Created by John Chandara on 2/13/26.
 //
 
-#import "Rectangle.h"
 #import <Foundation/Foundation.h>
 
+#import "Rectangle.h"
 #import "Animal.h"
 #import "Computer.h"
+#import "Dog.h"
 #import "NSString_Movies.h"
+#import "Person.h"
+#import "Food.h"
+
 
 #define _DSYMB(name) name##_main
 
@@ -21,6 +25,8 @@
 #define L(obj) NSLog(@"%@ [rc=%lu]", obj, obj.retainCount);
 
 // Declare these symbols so main knows what we're talking about!
+
+/* Demos created on February 18th, 2025 */
 DECLARE_DEMO(fast_enumeration)
 DECLARE_DEMO(rectangle)
 DECLARE_DEMO(arrays)
@@ -34,43 +40,170 @@ DECLARE_DEMO(declared_properties)
 DECLARE_DEMO(class_categories)
 DECLARE_DEMO(dot_syntax)
 
+/* Demos created on March 19th, 2025 */
+DECLARE_DEMO(nsnumber)
+DECLARE_DEMO(selectors)
+DECLARE_DEMO(protocols)
+DECLARE_DEMO(protocols_with_ids)
+DECLARE_DEMO(kv_coding)
+DECLARE_DEMO(kv_paths)
+
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
         // Call one of the demo entry points to exercise the code
-        START_DEMO(dot_syntax);
+        START_DEMO(kv_paths);
     }
     return EXIT_SUCCESS;
 }
 
+DEFINE_DEMO(kv_paths) {
+    Person *me = [[Person alloc] init];
+    
+    // setValue forKey allows use to query the key-value path using the instance variable's name followed by a path deliniated using periods.
+    [me setValue:@"Breakfast Burrito" forKeyPath:@"breakfast.name"];
+    NSLog(@"%@", [me valueForKeyPath:@"breakfast.name"]);
+    
+    [me log];
+    
+    // Make sure to release the object when we're done even though we're using ARC.
+    [me release];
+}
+
+DEFINE_DEMO(kv_coding) {
+    Person *me = [[Person alloc] init];
+    
+    // setValue looks-up an instance variable and replaces its value.
+    [me setValue:@"CH" forKey:@"name"];
+    [me log];
+    
+    // valueForKey method looks up the instance variable.
+    NSLog(@"%@'s gender is: %@", [me valueForKey:@"name"], [me valueForKey:@"gender"]);
+    
+    // setValuesForKeysWithDictionary replaces many instance vars looked up using the keys as the variables and the values as the new data.
+    [me setValuesForKeysWithDictionary:@{
+        @"name": @"Samwise",
+        @"age": [NSNumber numberWithInt:98],
+        @"gender": @"Clown",
+    }];
+    [me log];
+
+    NSDictionary *dict =  [me dictionaryWithValuesForKeys:@[@"name", @"age"]];
+    L(dict);
+}
+
+void checkProtocolConfirmity(NSObject *o, Protocol *p) {
+    if ([o conformsToProtocol:p]) {
+        NSLog(@"%@ conforms to %@!", [o className], [p className]);
+    } else {
+        NSLog(@"Error! %@ does not conforms to %@!", [o className], [p className]);
+    }
+}
+
+DEFINE_DEMO(protocols_with_ids) {
+    Person *me = [[Person alloc] init];
+    id id_person;
+    id_person = me;
+    [id_person log];
+
+    id<LoggingProtocol> id_logger;
+    id_logger = me;
+    [id_logger log];
+    
+    Dog *dog = [[Dog alloc] init];
+    Computer *computer = [[Computer alloc] init];
+    
+    checkProtocolConfirmity(me, @protocol(LoggingProtocol));
+    checkProtocolConfirmity(dog, @protocol(LoggingProtocol));
+    checkProtocolConfirmity(computer, @protocol(LoggingProtocol));
+
+    [me release];
+    
+}
+
+DEFINE_DEMO(protocols) {
+    Dog *dog = [[Dog alloc] init];
+    [dog setAge:10];
+    [dog log];
+}
+
+DEFINE_DEMO(selectors) {
+    NSMutableArray *array =
+        [NSMutableArray arrayWithObjects:@"Yoda", @"Jedi", @"Darth Vader", nil];
+    SEL message = @selector(addObject:);
+
+    // Print out our work
+    L(array);
+
+    // Test if the object implements the 'addObject' method.
+    if ([array respondsToSelector:message]) {
+        // [array addObject:@"Sith Lord"];
+        [array performSelector:message withObject:@"Sith Lord"];
+    }
+
+    // Print out our work
+    L(array);
+
+    /**
+     Example of how to declare a method that uses Selector parameters
+     @interface Computer : NSObject {
+         Chip *chip;
+     }
+
+     - (void)someMethod:(SEL)someSelector;
+     */
+}
+
+DEFINE_DEMO(nsnumber) {
+    NSMutableArray *array = [NSMutableArray arrayWithCapacity:4];
+    for (int i = 0; i < 4; i++) {
+        [array addObject:[NSNumber numberWithInt:i]];
+    }
+
+    L(array);
+
+    NSNumber *num = [array objectAtIndex:1];
+    int n = [num intValue];
+    NSLog(@"%d", n);
+
+    NSString *str = [num stringValue];
+    L(str)
+
+    int cmp = 1;
+    if ([num isEqualToNumber:@(cmp)]) {
+        NSLog(@"num = %d", cmp);
+    } else {
+        NSLog(@"num != %d", cmp);
+    }
+}
+
 DEFINE_DEMO(dot_syntax) {
     // https://youtu.be/wi_ZO_esm60?si=-D4BcD4hCTGfeOcA
-    
+
     Rectangle *rect = [[Rectangle alloc] init];
     [rect setHeight:6];
     [rect setWidth:4];
-    
+
     // eq. to: int h = [rect height];
     int h = rect.height;
     NSLog(@"%d", h);
-    
+
     // eq. to: [rect setHeight:10];
     rect.height = 10;
     h = rect.height;
     NSLog(@"%d", h);
-    
+
     // no eq. for: [rect setHeight:12 width:8]
-    
 }
 
 DEFINE_DEMO(class_categories) {
     // https://youtu.be/vRAztwsFV6s?si=WTRaK9ckR2A-Uoo5
-    NSArray *movies  = @[
+    NSArray *movies = @[
         @"The Way.mov",
         @"The Way.flv",
         @"The Way.mp4",
         @"The Way.wav",
     ];
-    
+
     for (NSString *name in movies) {
         if ([name isAMovie]) {
             NSLog(@"%@ is a movie!", name);
